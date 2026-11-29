@@ -4,227 +4,227 @@
   "latitude": 28.6139,
   "longitude": 77.209,
   "timezone": "Asia/Kolkata",
-  "generated_at": "2026-11-29T08:48:52.095756",
-  "overall_aqi": 272,
-  "dominant_pollutant": "O3",
+  "generated_at": "2026-11-29T17:52:33.526878",
+  "overall_aqi": 383,
+  "dominant_pollutant": "PM2.5",
   "pollutant_sub_indices": {
-    "PM2.5": 119,
-    "PM10": 67,
-    "NO2": 20,
-    "O3": 272,
-    "CO": 30
+    "PM2.5": 383,
+    "PM10": 186,
+    "NO2": 125,
+    "O3": 17,
+    "CO": 106
   },
   "current_weather": {
-    "temperature_2m": 22.6,
-    "relative_humidity_2m": 52.0,
-    "wind_speed_10m": 3.6,
-    "wind_direction_10m": 81.0,
-    "surface_pressure": 995.5,
-    "pm10": 67.3,
-    "nitrogen_dioxide": 16.6,
-    "ozone": 197.0,
-    "carbon_monoxide": 632.0
+    "temperature_2m": 16.4,
+    "relative_humidity_2m": 83.0,
+    "wind_speed_10m": 2.7,
+    "wind_direction_10m": 32.0,
+    "surface_pressure": 995.3,
+    "pm10": 229.1,
+    "nitrogen_dioxide": 105.3,
+    "ozone": 17.0,
+    "carbon_monoxide": 2557.0
   },
   "forecasts": [
     {
-      "timestamp": "2026-11-29 02:00:00",
-      "predicted_pm2_5": 173.52,
-      "predicted_aqi": 342,
-      "observed_pm2_5": 174.2,
-      "observed_aqi": 342,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 03:00:00",
-      "predicted_pm2_5": 169.15,
-      "predicted_aqi": 338,
-      "observed_pm2_5": 169.0,
-      "observed_aqi": 338,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 04:00:00",
-      "predicted_pm2_5": 162.89,
-      "predicted_aqi": 334,
-      "observed_pm2_5": 165.3,
-      "observed_aqi": 335,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 05:00:00",
-      "predicted_pm2_5": 163.74,
-      "predicted_aqi": 334,
-      "observed_pm2_5": 163.9,
-      "observed_aqi": 334,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 06:00:00",
-      "predicted_pm2_5": 164.67,
-      "predicted_aqi": 335,
-      "observed_pm2_5": 168.1,
-      "observed_aqi": 338,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 07:00:00",
-      "predicted_pm2_5": 173.71,
-      "predicted_aqi": 342,
-      "observed_pm2_5": 182.5,
-      "observed_aqi": 349,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 08:00:00",
-      "predicted_pm2_5": 184.83,
-      "predicted_aqi": 350,
-      "observed_pm2_5": 186.7,
-      "observed_aqi": 352,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 09:00:00",
-      "predicted_pm2_5": 169.62,
-      "predicted_aqi": 339,
-      "observed_pm2_5": 170.0,
-      "observed_aqi": 339,
-      "aqi_category": "Very Poor"
-    },
-    {
-      "timestamp": "2026-11-29 10:00:00",
-      "predicted_pm2_5": 134.89,
-      "predicted_aqi": 312,
-      "observed_pm2_5": 123.9,
-      "observed_aqi": 304,
-      "aqi_category": "Very Poor"
-    },
-    {
       "timestamp": "2026-11-29 11:00:00",
-      "predicted_pm2_5": 95.92,
-      "predicted_aqi": 220,
-      "observed_pm2_5": 91.7,
-      "observed_aqi": 206,
-      "aqi_category": "Poor"
+      "predicted_pm2_5": 89.79,
+      "predicted_aqi": 199,
+      "observed_pm2_5": 88.5,
+      "observed_aqi": 195,
+      "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 12:00:00",
-      "predicted_pm2_5": 74.52,
+      "predicted_pm2_5": 74.5,
       "predicted_aqi": 149,
-      "observed_pm2_5": 71.9,
-      "observed_aqi": 140,
+      "observed_pm2_5": 77.5,
+      "observed_aqi": 159,
       "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 13:00:00",
-      "predicted_pm2_5": 65.34,
-      "predicted_aqi": 118,
-      "observed_pm2_5": 66.8,
-      "observed_aqi": 123,
+      "predicted_pm2_5": 75.89,
+      "predicted_aqi": 153,
+      "observed_pm2_5": 73.8,
+      "observed_aqi": 146,
       "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 14:00:00",
-      "predicted_pm2_5": 62.6,
-      "predicted_aqi": 109,
-      "observed_pm2_5": 65.4,
-      "observed_aqi": 119,
+      "predicted_pm2_5": 70.39,
+      "predicted_aqi": 135,
+      "observed_pm2_5": 72.4,
+      "observed_aqi": 142,
       "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 15:00:00",
-      "predicted_pm2_5": 65.94,
-      "predicted_aqi": 120,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 71.6,
+      "predicted_aqi": 139,
+      "observed_pm2_5": 72.6,
+      "observed_aqi": 142,
       "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 16:00:00",
-      "predicted_pm2_5": 78.71,
-      "predicted_aqi": 163,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 88.24,
+      "predicted_aqi": 194,
+      "observed_pm2_5": 87.3,
+      "observed_aqi": 191,
       "aqi_category": "Moderate"
     },
     {
       "timestamp": "2026-11-29 17:00:00",
-      "predicted_pm2_5": 132.45,
-      "predicted_aqi": 310,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 141.78,
+      "predicted_aqi": 317,
+      "observed_pm2_5": 126.7,
+      "observed_aqi": 306,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 18:00:00",
-      "predicted_pm2_5": 148.37,
-      "predicted_aqi": 322,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 155.42,
+      "predicted_aqi": 328,
+      "observed_pm2_5": 162.5,
+      "observed_aqi": 333,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 19:00:00",
-      "predicted_pm2_5": 186.96,
-      "predicted_aqi": 352,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 190.08,
+      "predicted_aqi": 354,
+      "observed_pm2_5": 194.2,
+      "observed_aqi": 357,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 20:00:00",
-      "predicted_pm2_5": 211.53,
-      "predicted_aqi": 371,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 215.59,
+      "predicted_aqi": 374,
+      "observed_pm2_5": 216.1,
+      "observed_aqi": 374,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 21:00:00",
-      "predicted_pm2_5": 225.11,
-      "predicted_aqi": 381,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 232.79,
+      "predicted_aqi": 387,
+      "observed_pm2_5": 227.2,
+      "observed_aqi": 383,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 22:00:00",
-      "predicted_pm2_5": 232.77,
+      "predicted_pm2_5": 233.21,
       "predicted_aqi": 387,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "observed_pm2_5": 232.4,
+      "observed_aqi": 387,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-29 23:00:00",
-      "predicted_pm2_5": 240.23,
-      "predicted_aqi": 393,
-      "observed_pm2_5": null,
-      "observed_aqi": null,
+      "predicted_pm2_5": 230.1,
+      "predicted_aqi": 385,
+      "observed_pm2_5": 227.2,
+      "observed_aqi": 383,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-30 00:00:00",
-      "predicted_pm2_5": 228.31,
-      "predicted_aqi": 383,
+      "predicted_pm2_5": 220.28,
+      "predicted_aqi": 377,
       "observed_pm2_5": null,
       "observed_aqi": null,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-30 01:00:00",
-      "predicted_pm2_5": 221.75,
-      "predicted_aqi": 378,
+      "predicted_pm2_5": 205.44,
+      "predicted_aqi": 366,
       "observed_pm2_5": null,
       "observed_aqi": null,
       "aqi_category": "Very Poor"
     },
     {
       "timestamp": "2026-11-30 02:00:00",
-      "predicted_pm2_5": 206.35,
-      "predicted_aqi": 367,
+      "predicted_pm2_5": 197.27,
+      "predicted_aqi": 360,
       "observed_pm2_5": null,
       "observed_aqi": null,
       "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 03:00:00",
+      "predicted_pm2_5": 197.36,
+      "predicted_aqi": 360,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 04:00:00",
+      "predicted_pm2_5": 197.1,
+      "predicted_aqi": 360,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 05:00:00",
+      "predicted_pm2_5": 184.86,
+      "predicted_aqi": 350,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 06:00:00",
+      "predicted_pm2_5": 180.56,
+      "predicted_aqi": 347,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 07:00:00",
+      "predicted_pm2_5": 185.28,
+      "predicted_aqi": 351,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 08:00:00",
+      "predicted_pm2_5": 187.06,
+      "predicted_aqi": 352,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 09:00:00",
+      "predicted_pm2_5": 162.06,
+      "predicted_aqi": 333,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 10:00:00",
+      "predicted_pm2_5": 131.68,
+      "predicted_aqi": 310,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Very Poor"
+    },
+    {
+      "timestamp": "2026-11-30 11:00:00",
+      "predicted_pm2_5": 99.92,
+      "predicted_aqi": 233,
+      "observed_pm2_5": null,
+      "observed_aqi": null,
+      "aqi_category": "Poor"
     }
   ]
 }
