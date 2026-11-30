@@ -82,6 +82,26 @@ def add_lag_and_rolling_features(
     return df
 
 
+def add_ratio_and_delta_features(
+    df: pd.DataFrame,
+    target_col: str = "pm2_5"
+) -> pd.DataFrame:
+    """
+    Add strictly causal (t-1, t-2, t-24) fine-to-coarse ratios and lagged velocity
+    features so the model adapts across combustion vs. coarse-dust regimes without leakage.
+    """
+    df = df.copy()
+    if f"{target_col}_lag_1" in df.columns and "pm10_lag_1" in df.columns:
+        df["pm_ratio_lag_1"] = df[f"{target_col}_lag_1"] / df["pm10_lag_1"].clip(lower=1.0)
+    if f"{target_col}_lag_24" in df.columns and "pm10_lag_24" in df.columns:
+        df["pm_ratio_lag_24"] = df[f"{target_col}_lag_24"] / df["pm10_lag_24"].clip(lower=1.0)
+    if f"{target_col}_lag_1" in df.columns and f"{target_col}_lag_2" in df.columns:
+        df[f"{target_col}_diff_1"] = df[f"{target_col}_lag_1"] - df[f"{target_col}_lag_2"]
+    if "pm10_lag_1" in df.columns and "pm10_lag_2" in df.columns:
+        df["pm10_diff_1"] = df["pm10_lag_1"] - df["pm10_lag_2"]
+    return df
+
+
 def build_feature_pipeline(
     df: pd.DataFrame,
     target_col: str = "pm2_5",
@@ -113,7 +133,10 @@ def build_feature_pipeline(
         rolling_windows=rolling_windows
     )
 
-    # 5. Drop initial rows with NaN from lags if requested
+    # 5. Add lagged ratios & velocity deltas
+    processed_df = add_ratio_and_delta_features(processed_df, target_col=target_col)
+
+    # 6. Drop initial rows with NaN from lags if requested
     if drop_na:
         processed_df = processed_df.dropna().reset_index(drop=True)
 

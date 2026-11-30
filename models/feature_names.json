@@ -40,5 +40,9 @@
   "pm2_5_rolling_mean_12",
   "pm2_5_rolling_std_12",
   "pm2_5_rolling_mean_24",
-  "pm2_5_rolling_std_24"
+  "pm2_5_rolling_std_24",
+  "pm_ratio_lag_1",
+  "pm_ratio_lag_24",
+  "pm2_5_diff_1",
+  "pm10_diff_1"
 ]

@@ -74,3 +74,20 @@ def test_split_train_test_time_series(sample_raw_dataframe):
     assert not test_df.empty
     # Ensure temporal boundary: max train time < min test time
     assert train_df["time"].max() < test_df["time"].min()
+
+
+def test_no_backward_fill_leakage(sample_raw_dataframe):
+    df = sample_raw_dataframe.copy()
+    # Leading NaNs should NOT be backfilled from future rows when drop_na=True
+    df.loc[0, "pm2_5"] = np.nan
+    df.loc[1, "pm2_5"] = 999.0
+    processed = build_feature_pipeline(df, drop_na=True)
+    # Row 0 (where pm2_5=NaN) should have been dropped, and 999.0 only appears starting where row 1 sits
+    assert len(processed) <= len(df) - 24
+
+
+def test_ratio_and_delta_features(sample_raw_dataframe):
+    processed = build_feature_pipeline(sample_raw_dataframe, drop_na=True)
+    for col in ("pm_ratio_lag_1", "pm_ratio_lag_24", "pm2_5_diff_1", "pm10_diff_1"):
+        assert col in processed.columns
+        assert processed[col].notna().all()

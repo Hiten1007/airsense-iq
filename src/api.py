@@ -39,6 +39,11 @@ class AQIPredictionItem(BaseModel):
     predicted_aqi: Optional[int] = None
     observed_pm2_5: Optional[float] = None
     observed_aqi: Optional[int] = None
+    overall_predicted_aqi: Optional[int] = None
+    observed_overall_aqi: Optional[int] = None
+    dominant_pollutant: Optional[str] = None
+    rolling_cpcb_aqi: Optional[int] = None
+    observed_rolling_cpcb_aqi: Optional[int] = None
     aqi_category: str
 
 
@@ -147,21 +152,27 @@ def get_live_24h_forecast(
             aq_resp = requests.get(aq_url, params={
                 "latitude": lat, "longitude": lon,
                 "hourly": ",".join(data_cfg["pollutant_variables"]),
-                "past_days": 2, "forecast_days": 1, "timezone": tz
-            }, timeout=20).json()
+                "past_days": 2, "forecast_days": 2, "timezone": tz
+            }, headers={"User-Agent": "AirSenseIQ/1.0"}, timeout=20).json()
 
             weather_resp = requests.get(weather_url, params={
                 "latitude": lat, "longitude": lon,
                 "hourly": ",".join(data_cfg["weather_variables"]),
-                "past_days": 2, "forecast_days": 1, "timezone": tz
-            }, timeout=20).json()
+                "past_days": 2, "forecast_days": 2, "timezone": tz
+            }, headers={"User-Agent": "AirSenseIQ/1.0"}, timeout=20).json()
 
             aq_df = pd.DataFrame(aq_resp["hourly"])
             weather_df = pd.DataFrame(weather_resp["hourly"])
             merged = pd.merge(aq_df, weather_df, on="time", how="inner")
             merged["time"] = pd.to_datetime(merged["time"])
 
-            latest_row = merged.iloc[-25] if len(merged) >= 25 else merged.iloc[-1]
+            resolved_tz = aq_resp.get("timezone", "UTC")
+            try:
+                now_ts = pd.Timestamp.now(tz=resolved_tz).tz_localize(None)
+            except Exception:
+                now_ts = pd.Timestamp.now()
+            current_idx = int((merged["time"] - now_ts).abs().idxmin())
+            latest_row = merged.iloc[current_idx]
             current_weather = {
                 "temperature_2m": float(latest_row.get("temperature_2m", 0.0)),
                 "relative_humidity_2m": float(latest_row.get("relative_humidity_2m", 0.0)),
@@ -174,17 +185,20 @@ def get_live_24h_forecast(
                 "carbon_monoxide": float(latest_row.get("carbon_monoxide", 0.0)),
             }
 
-            predictions = predict_from_dataframe(merged)
+            predictions = predict_from_dataframe(merged, timezone=resolved_tz)
+            start_idx = max(0, current_idx - 24)
+            end_idx = min(len(predictions), current_idx + 25)
             from datetime import datetime
             return {
                 "city": city_name,
                 "country": country_name,
                 "latitude": lat,
                 "longitude": lon,
-                "timezone": aq_resp.get("timezone", "UTC"),
+                "timezone": resolved_tz,
                 "generated_at": datetime.now().isoformat(),
+                "is_cached": False,
                 "current_weather": current_weather,
-                "forecasts": predictions[-24:]
+                "forecasts": predictions[start_idx:end_idx]
             }
 
         # Otherwise standard city name query

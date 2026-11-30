@@ -12,6 +12,7 @@ An enterprise-grade, end-to-end MLOps system that forecasts urban Air Quality In
 ---
 
 ## 📑 Core Documentation Guides
+- 📊 **[Model Evaluation, Seasonal CV & Ablation Report](docs/MODEL_EVALUATION_REPORT.md)**: Empirical 10-fold walk-forward seasonal CV, 6-variant feature ablation, leakage controls, and multi-pollutant / CPCB rolling AQI analysis.
 - 📘 **[Complete CI/CD, Jenkins & Security Architecture Guide](docs/CI_CD_JENKINS_SECURITY_GUIDE.md)**: Detailed technical specifications for Tasks 3, 4, and 5, including step-by-step zero-cost Jenkins integration via Smee.io / Cloudflare Tunnel.
 - 📋 **[Milestone & Requirements Tracker](TASKS.md)**: MLOps roadmap and architecture decision records.
 
@@ -45,9 +46,9 @@ An enterprise-grade, end-to-end MLOps system that forecasts urban Air Quality In
                  ▼                               ▼
        [Continuous Integration]        [Continuous Training (CT)]
         • Flake8 code linting           • Automated weekly cron
-        • Pytest (14 test suites)       • LightGBM regressor training
-        • Bandit SAST Security Scan     • 30-day holdout validation
-        • pip-audit CVE check           • Quality Gate: R² >= 0.60
+        • Pytest (18 test suites)       • ResidualPM₂.₅ model training
+        • Bandit SAST Security Scan     • 10-fold walk-forward seasonal CV
+        • pip-audit CVE check           • Quality Gate: R² >= 0.85 & beats persistence
                  │                               │
                  │                 ┌─────────────┴─────────────┐
                  │                 ▼                           ▼
@@ -74,7 +75,7 @@ An enterprise-grade, end-to-end MLOps system that forecasts urban Air Quality In
 | **Code Style & Complexity** | `Flake8 v6.1.0` | **PASSED** | Clean syntax, max complexity <= 10 |
 | **Dependency Vulnerability Scan** | `pip-audit v2.10.1` | **PASSED** | **0 CVEs** across all dependencies |
 | **Container Vulnerability Scan** | `Trivy` | **CONFIGURED**| Audits OS & library CVEs in CD & Jenkins |
-| **Model Evaluation Metrics** | `scikit-learn` | **PASSED** | $R^2 = 0.9717$, $\text{RMSE} = 5.65$ µg/m³ |
+| **Model Evaluation Metrics** | `scikit-learn` | **PASSED** | $R^2 = 0.9869$, $\text{RMSE} = 5.64$ µg/m³ (ResidualPM₂.₅ + 10-fold seasonal walk-forward CV) |
 
 Run security scans locally:
 ```bash

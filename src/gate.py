@@ -9,7 +9,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data_loader import load_config
-from src.evaluate import evaluate_model
+from src.evaluate import evaluate_model, run_walk_forward_seasonal_cv
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -91,7 +91,26 @@ def run_model_gate(
     is_rmse_acceptable = candidate_metrics["rmse"] <= (champion_metrics["rmse"] * 1.05)
     beats_absolute_min = (candidate_metrics["r2"] >= min_r2) and (candidate_metrics["rmse"] <= max_rmse)
 
-    if is_r2_acceptable and is_rmse_acceptable and beats_absolute_min:
+    # Walk-forward seasonal & persistence check on raw historical data
+    raw_path = data_cfg.get("raw_data_path", "data/raw/aqi_data.csv")
+    seasonal_cv: Dict[str, Any] = {}
+    passes_seasonal_gate = True
+    if os.path.exists(raw_path):
+        raw_df = pd.read_csv(raw_path)
+        seasonal_cv = run_walk_forward_seasonal_cv(raw_df, config)
+        if seasonal_cv.get("fold_count", 0) > 0:
+            min_seasonal_r2 = gate_cfg.get("min_seasonal_r2", 0.85)
+            beats_pers_mean = seasonal_cv["mean_rmse"] < seasonal_cv["persistence_mean_rmse"]
+            passes_min_r2 = seasonal_cv["min_r2"] >= min_seasonal_r2
+            passes_seasonal_gate = beats_pers_mean and passes_min_r2
+            logger.info(
+                f"Seasonal Walk-Forward CV ({seasonal_cv['fold_count']} folds) -> "
+                f"Mean R2: {seasonal_cv['mean_r2']:.4f}, Min R2: {seasonal_cv['min_r2']:.4f}, "
+                f"Mean RMSE: {seasonal_cv['mean_rmse']:.2f} vs Persistence: {seasonal_cv['persistence_mean_rmse']:.2f} "
+                f"(Beats persistence {seasonal_cv['beats_persistence_folds']}/{seasonal_cv['fold_count']})"
+            )
+
+    if is_r2_acceptable and is_rmse_acceptable and beats_absolute_min and passes_seasonal_gate:
         logger.info("✅ Challenger ACCEPTED! Promoting to new Champion...")
         # Backup old champion
         backup_path = os.path.join(champion_dir, "model_backup.joblib")
@@ -100,11 +119,16 @@ def run_model_gate(
         # Promote challenger
         shutil.copyfile(candidate_path, champion_path)
         champion_metrics_path = os.path.join(champion_dir, "metrics.json")
+        payload_metrics: Dict[str, Any] = {
+            "champion": candidate_metrics,
+            "previous_champion": champion_metrics
+        }
+        if seasonal_cv:
+            payload_metrics["seasonal_cv"] = {
+                k: v for k, v in seasonal_cv.items() if k != "folds"
+            }
         with open(champion_metrics_path, "w") as f:
-            json.dump({
-                "champion": candidate_metrics,
-                "previous_champion": champion_metrics
-            }, f, indent=2)
+            json.dump(payload_metrics, f, indent=2)
 
         logger.info(f"Challenger successfully promoted to {champion_path}. Backup saved to {backup_path}.")
         return True

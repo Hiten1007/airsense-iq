@@ -322,8 +322,15 @@
           </p>
         </div>
 
-        <!-- Controls: View Filter + Legend -->
-        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+        <!-- Controls: Metric Mode + Horizon View Filter + Legend -->
+        <div class="flex flex-col xl:flex-row items-start xl:items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+          <!-- Metric Mode Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-mono">
+            <button id="metric-pm25" onclick="setChartMetricMode('pm25')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold transition-all">PM&#8322;.&#8325; (&mu;g/m&sup3;)</button>
+            <button id="metric-multipoll" onclick="setChartMetricMode('multipoll')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all">Multi-Pollutant AQI</button>
+            <button id="metric-rolling_cpcb" onclick="setChartMetricMode('rolling_cpcb')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all">Official 24h CPCB</button>
+          </div>
+
           <!-- View Horizon Toggle -->
           <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-[11px] font-mono">
             <button id="view-rolling" onclick="setChartViewMode('rolling')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold transition-all">Rolling 24h</button>
@@ -376,6 +383,7 @@
     let globalForecasts = [];
     let globalTheme = null;
     let currentViewMode = 'rolling';
+    let currentMetricMode = 'pm25';
     let currentActiveCity = 'Delhi';
     let currentActiveCoords = null;
 
@@ -529,8 +537,63 @@
       return 0;
     }
 
+    const CPCB_PM10_BP = [
+      [0.0, 50.0, 0, 50],
+      [51.0, 100.0, 51, 100],
+      [101.0, 250.0, 101, 200],
+      [251.0, 350.0, 201, 300],
+      [351.0, 430.0, 301, 400],
+      [431.0, 510.0, 401, 500]
+    ];
+    const CPCB_NO2_BP = [
+      [0.0, 40.0, 0, 50],
+      [41.0, 80.0, 51, 100],
+      [81.0, 180.0, 101, 200],
+      [181.0, 280.0, 201, 300],
+      [281.0, 400.0, 301, 400],
+      [401.0, 500.0, 401, 500]
+    ];
+    const CPCB_O3_BP = [
+      [0.0, 50.0, 0, 50],
+      [51.0, 100.0, 51, 100],
+      [101.0, 168.0, 101, 200],
+      [169.0, 208.0, 201, 300],
+      [209.0, 748.0, 301, 400],
+      [749.0, 1000.0, 401, 500]
+    ];
+    const CPCB_CO_BP = [
+      [0.0, 1.0, 0, 50],
+      [1.1, 2.0, 51, 100],
+      [2.1, 10.0, 101, 200],
+      [10.1, 17.0, 201, 300],
+      [17.1, 34.0, 301, 400],
+      [34.1, 50.0, 401, 500]
+    ];
+
     function pm25ToAQI(pm25) {
       return calculateSubIndex(pm25, CPCB_PM25_BP, 1);
+    }
+
+    function calculateOverallAQI(pollutants) {
+      const sub = {};
+      if (pollutants.pm2_5 != null) sub["PM2.5"] = pm25ToAQI(pollutants.pm2_5);
+      if (pollutants.pm10 != null) sub["PM10"] = calculateSubIndex(pollutants.pm10, CPCB_PM10_BP, 0);
+      if (pollutants.nitrogen_dioxide != null) sub["NO2"] = calculateSubIndex(pollutants.nitrogen_dioxide, CPCB_NO2_BP, 0);
+      if (pollutants.ozone != null) sub["O3"] = calculateSubIndex(pollutants.ozone, CPCB_O3_BP, 0);
+      if (pollutants.carbon_monoxide != null) {
+        const rawCo = Number(pollutants.carbon_monoxide) || 0;
+        const coMg = rawCo > 50 ? rawCo / 1000.0 : rawCo;
+        sub["CO"] = calculateSubIndex(coMg, CPCB_CO_BP, 1);
+      }
+      let dom = "PM2.5";
+      let maxAqi = 0;
+      for (const [k, v] of Object.entries(sub)) {
+        if (v >= maxAqi) {
+          maxAqi = v;
+          dom = k;
+        }
+      }
+      return { overall_aqi: maxAqi, dominant_pollutant: dom };
     }
 
     const BACKEND_API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.includes('onrender.com'))
@@ -658,8 +721,8 @@
           }
         }
 
-        const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide&past_days=1&forecast_days=2&timezone=auto`;
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&past_days=1&forecast_days=2&timezone=auto`;
+        const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide&past_days=2&forecast_days=2&timezone=auto`;
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&past_days=2&forecast_days=2&timezone=auto`;
 
         const [aqRes, weatherRes] = await Promise.all([
           fetch(aqUrl).then(r => r.json()),
@@ -668,6 +731,10 @@
 
         const times = aqRes.hourly.time;
         const pm25s = aqRes.hourly.pm2_5;
+        const pm10s = aqRes.hourly.pm10 || [];
+        const no2s = aqRes.hourly.nitrogen_dioxide || [];
+        const o3s = aqRes.hourly.ozone || [];
+        const cos = aqRes.hourly.carbon_monoxide || [];
         const total = times.length;
 
         const activeTz = aqRes.timezone || tz || "UTC";
@@ -698,26 +765,13 @@
         }
         if (nowIdx === -1) nowIdx = Math.floor(total / 2);
 
-        // Keep 49 points (past 24h to future 24h) for instant view switching
-        const startIdx = Math.max(0, nowIdx - 24);
-        const endIdx = Math.min(total, nowIdx + 25);
-
-        const forecasts = [];
-        for (let i = startIdx; i < endIdx; i++) {
+        // Precompute full-series predictions & causal rolling averages for accurate 24h CPCB windows
+        const predPm25Series = [];
+        const hybridPm25Series = [];
+        for (let i = 0; i < total; i++) {
           const rawVal = pm25s[i];
           const val = rawVal !== null ? rawVal : 45.0;
-          let cat = "Good";
-          if (val > 250) cat = "Severe";
-          else if (val > 120) cat = "Very Poor";
-          else if (val > 90) cat = "Poor";
-          else if (val > 60) cat = "Moderate";
-          else if (val > 30) cat = "Satisfactory";
-
-          const tStr = times[i].replace('T', ' ');
           const isPast = (i <= nowIdx);
-          const observedVal = (isPast && rawVal !== null) ? Math.round(rawVal * 10) / 10 : null;
-
-          // LightGBM model simulation for client fallback:
           let predictedVal = val;
           if (isPast && rawVal !== null) {
             const residual = Math.sin(i * 2.3) * 3.4 + Math.cos(i * 1.1) * 2.2;
@@ -727,10 +781,73 @@
             const diurnal = Math.sin((hour - 8) * Math.PI / 12) * 0.08;
             predictedVal = Math.max(5.0, val * (1 + diurnal));
           }
-
           predictedVal = Math.round(predictedVal * 10) / 10;
+          predPm25Series.push(predictedVal);
+          hybridPm25Series.push((isPast && rawVal !== null) ? rawVal : predictedVal);
+        }
+
+        function trailingMean(arr, idx, win) {
+          let sum = 0, cnt = 0;
+          const lo = Math.max(0, idx - win + 1);
+          for (let j = lo; j <= idx; j++) {
+            if (arr[j] !== null && arr[j] !== undefined) {
+              sum += Number(arr[j]);
+              cnt++;
+            }
+          }
+          return cnt > 0 ? sum / cnt : null;
+        }
+
+        // Keep 49 points (past 24h to future 24h) for instant view switching
+        const startIdx = Math.max(0, nowIdx - 24);
+        const endIdx = Math.min(total, nowIdx + 25);
+
+        const forecasts = [];
+        for (let i = startIdx; i < endIdx; i++) {
+          const rawVal = pm25s[i];
+          const predictedVal = predPm25Series[i];
+          let cat = "Good";
+          if (predictedVal > 250) cat = "Severe";
+          else if (predictedVal > 120) cat = "Very Poor";
+          else if (predictedVal > 90) cat = "Poor";
+          else if (predictedVal > 60) cat = "Moderate";
+          else if (predictedVal > 30) cat = "Satisfactory";
+
+          const tStr = times[i].replace('T', ' ');
+          const isPast = (i <= nowIdx);
+          const observedVal = (isPast && rawVal !== null) ? Math.round(rawVal * 10) / 10 : null;
           const aqiVal = pm25ToAQI(predictedVal);
           const obsAqi = (isPast && rawVal !== null) ? pm25ToAQI(rawVal) : null;
+
+          const overallPred = calculateOverallAQI({
+            pm2_5: predictedVal,
+            pm10: pm10s[i],
+            nitrogen_dioxide: no2s[i],
+            ozone: o3s[i],
+            carbon_monoxide: cos[i]
+          });
+          const overallObs = (isPast && rawVal !== null) ? calculateOverallAQI({
+            pm2_5: rawVal,
+            pm10: pm10s[i],
+            nitrogen_dioxide: no2s[i],
+            ozone: o3s[i],
+            carbon_monoxide: cos[i]
+          }).overall_aqi : null;
+
+          const rollPred = calculateOverallAQI({
+            pm2_5: trailingMean(hybridPm25Series, i, 24),
+            pm10: trailingMean(pm10s, i, 24),
+            nitrogen_dioxide: trailingMean(no2s, i, 24),
+            ozone: trailingMean(o3s, i, 8),
+            carbon_monoxide: trailingMean(cos, i, 8)
+          }).overall_aqi;
+          const rollObs = (isPast && rawVal !== null) ? calculateOverallAQI({
+            pm2_5: trailingMean(pm25s, i, 24),
+            pm10: trailingMean(pm10s, i, 24),
+            nitrogen_dioxide: trailingMean(no2s, i, 24),
+            ozone: trailingMean(o3s, i, 8),
+            carbon_monoxide: trailingMean(cos, i, 8)
+          }).overall_aqi : null;
 
           forecasts.push({
             timestamp: tStr,
@@ -738,6 +855,11 @@
             predicted_aqi: aqiVal,
             observed_pm2_5: observedVal,
             observed_aqi: obsAqi,
+            overall_predicted_aqi: overallPred.overall_aqi,
+            observed_overall_aqi: overallObs,
+            dominant_pollutant: overallPred.dominant_pollutant,
+            rolling_cpcb_aqi: rollPred,
+            observed_rolling_cpcb_aqi: rollObs,
             aqi_category: cat
           });
         }
@@ -866,6 +988,21 @@
       setChartViewMode(currentViewMode || 'rolling');
     }
 
+    function setChartMetricMode(mode) {
+      currentMetricMode = mode;
+      const modes = ['pm25', 'multipoll', 'rolling_cpcb'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`metric-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = "px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold transition-all";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all";
+        }
+      });
+      setChartViewMode(currentViewMode || 'rolling');
+    }
+
     function setChartViewMode(mode) {
       currentViewMode = mode;
       const modes = ['rolling', 'past', 'forecast'];
@@ -929,16 +1066,21 @@
       }
 
       // Update Date Context Subtitle
+      const metricTitles = {
+        pm25: 'Instantaneous Hourly PM₂.₅ (µg/m³)',
+        multipoll: 'Multi-Pollutant Overall AQI (max sub-index)',
+        rolling_cpcb: 'Official 24h/8h Rolling CPCB AQI'
+      };
       const dateRangeEl = document.getElementById('chart-date-range');
       if (dateRangeEl && forecasts.length > 0) {
         const startTs = forecasts[0].timestamp.substring(0, 16);
         const endTs = forecasts[forecasts.length - 1].timestamp.substring(0, 16);
         const nowHour = (nowIdx >= 0 && forecasts[nowIdx]) ? forecasts[nowIdx].timestamp.substring(11, 16) : '--:--';
         dateRangeEl.innerHTML = `
+          <span class="text-cyan-300 font-semibold">${metricTitles[currentMetricMode] || metricTitles.pm25}</span> &bull;
           <span class="text-slate-300 font-semibold">${startTs}</span> &rarr; 
           <span class="text-slate-300 font-semibold">${endTs}</span>
           &bull; <span class="text-emerald-400 font-semibold">&#9660; NOW: ${nowHour}</span>
-          &bull; <span class="text-sky-300">Ground truth recorded up to ${nowHour}</span>
         `;
       }
 
@@ -949,8 +1091,17 @@
         updatedEl.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
 
-      const predictedValues = forecasts.map(f => f.predicted_pm2_5);
-      const observedValues = forecasts.map(f => (f.observed_pm2_5 !== undefined && f.observed_pm2_5 !== null) ? f.observed_pm2_5 : null);
+      const predictedValues = forecasts.map(f => {
+        if (currentMetricMode === 'multipoll') return f.overall_predicted_aqi ?? f.predicted_aqi;
+        if (currentMetricMode === 'rolling_cpcb') return f.rolling_cpcb_aqi ?? f.overall_predicted_aqi ?? f.predicted_aqi;
+        return f.predicted_pm2_5;
+      });
+      const observedValues = forecasts.map(f => {
+        if (f.observed_pm2_5 === undefined || f.observed_pm2_5 === null) return null;
+        if (currentMetricMode === 'multipoll') return f.observed_overall_aqi ?? f.observed_aqi;
+        if (currentMetricMode === 'rolling_cpcb') return f.observed_rolling_cpcb_aqi ?? f.observed_overall_aqi ?? f.observed_aqi;
+        return f.observed_pm2_5;
+      });
 
       // Distinct point sizes & colors for NOW indicator
       const predictedPointRadius = forecasts.map((_, i) => i === nowIdx ? 7 : 3.5);
@@ -1098,6 +1249,28 @@
                 label: function(context) {
                   const idx = context.dataIndex;
                   const item = forecasts[idx];
+                  if (currentMetricMode === 'multipoll') {
+                    const predOv = item.overall_predicted_aqi ?? item.predicted_aqi ?? pm25ToAQI(item.predicted_pm2_5);
+                    if (context.datasetIndex === 0) {
+                      return `  Multi-Pollutant AQI: ${predOv} • Driver: ${item.dominant_pollutant || 'PM2.5'} (PM2.5: ${item.predicted_pm2_5.toFixed(1)} µg/m³)`;
+                    }
+                    if (item.observed_pm2_5 != null) {
+                      const obsOv = item.observed_overall_aqi ?? item.observed_aqi ?? pm25ToAQI(item.observed_pm2_5);
+                      return `  Observed Overall AQI: ${obsOv} (Δ ${predOv - obsOv >= 0 ? '+' : ''}${predOv - obsOv})`;
+                    }
+                    return null;
+                  }
+                  if (currentMetricMode === 'rolling_cpcb') {
+                    const predRoll = item.rolling_cpcb_aqi ?? item.overall_predicted_aqi ?? item.predicted_aqi;
+                    if (context.datasetIndex === 0) {
+                      return `  Official 24h/8h Rolling CPCB AQI: ${predRoll}`;
+                    }
+                    if (item.observed_pm2_5 != null) {
+                      const obsRoll = item.observed_rolling_cpcb_aqi ?? item.observed_overall_aqi ?? item.observed_aqi;
+                      return `  Observed 24h/8h Rolling CPCB AQI: ${obsRoll}`;
+                    }
+                    return null;
+                  }
                   const predAqi = (item.predicted_aqi !== undefined && item.predicted_aqi !== null) ? item.predicted_aqi : pm25ToAQI(item.predicted_pm2_5);
                   if (context.datasetIndex === 0) {
                     const val = item.predicted_pm2_5;
@@ -1126,7 +1299,9 @@
               ticks: {
                 color: '#64748B',
                 font: { family: 'JetBrains Mono', size: 10 },
-                callback: function(value) { return value + ' µg'; }
+                callback: function(value) {
+                  return value + (currentMetricMode === 'pm25' ? ' µg' : ' AQI');
+                }
               }
             }
           }

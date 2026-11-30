@@ -69,12 +69,10 @@ def predict_from_dataframe(
         now_ts = pd.Timestamp.now()
     has_target = target_col in df_featured.columns
 
-    results = []
-    for idx, pred in enumerate(preds):
+    # Determine past vs. future flags and causal rolling pollutant averages (24h PM2.5/PM10/NO2, 8h O3/CO)
+    is_past_list: List[bool] = []
+    for idx in range(len(preds)):
         row = df_featured.iloc[idx]
-        time_val = str(row["time"]) if "time" in df_featured.columns else f"t+{idx}h"
-        
-        # Check if the timestamp is in the past
         is_past = False
         if "time" in df_featured.columns:
             try:
@@ -84,13 +82,61 @@ def predict_from_dataframe(
                 is_past = (row_dt <= now_ts)
             except Exception:
                 is_past = False
+        is_past_list.append(is_past)
 
-        pred_val = round(float(pred), 2)
+    pred_vals = [max(0.0, round(float(p), 2)) for p in preds]
+    # Hybrid causal series: observed PM2.5 up to NOW, predicted PM2.5 in forecast horizon
+    pm25_hybrid = pd.Series([
+        float(df_featured.iloc[i][target_col])
+        if (has_target and is_past_list[i] and pd.notna(df_featured.iloc[i][target_col]))
+        else pred_vals[i]
+        for i in range(len(preds))
+    ])
+    roll_pm25_pred = pm25_hybrid.rolling(24, min_periods=1).mean()
+    roll_pm25_obs = df_featured[target_col].rolling(24, min_periods=1).mean() if has_target else None
+    roll_pm10 = df_featured["pm10"].rolling(24, min_periods=1).mean() if "pm10" in df_featured.columns else None
+    roll_no2 = df_featured["nitrogen_dioxide"].rolling(24, min_periods=1).mean() if "nitrogen_dioxide" in df_featured.columns else None
+    roll_o3 = df_featured["ozone"].rolling(8, min_periods=1).mean() if "ozone" in df_featured.columns else None
+    roll_co = df_featured["carbon_monoxide"].rolling(8, min_periods=1).mean() if "carbon_monoxide" in df_featured.columns else None
+
+    results = []
+    for idx, pred_val in enumerate(pred_vals):
+        row = df_featured.iloc[idx]
+        time_val = str(row["time"]) if "time" in df_featured.columns else f"t+{idx}h"
+        is_past = is_past_list[idx]
+
         observed_val = None
         observed_aqi = None
+        observed_overall_aqi = None
+        observed_rolling_cpcb_aqi = None
+
+        row_poll_pred: Dict[str, float] = {"pm2_5": pred_val}
+        for col in ("pm10", "nitrogen_dioxide", "ozone", "carbon_monoxide"):
+            if col in df_featured.columns and pd.notna(row[col]):
+                row_poll_pred[col] = float(row[col])
+        overall_pred = calculate_overall_aqi(row_poll_pred)
+
+        roll_poll_pred: Dict[str, float] = {"pm2_5": float(roll_pm25_pred.iloc[idx])}
+        if roll_pm10 is not None and pd.notna(roll_pm10.iloc[idx]):
+            roll_poll_pred["pm10"] = float(roll_pm10.iloc[idx])
+        if roll_no2 is not None and pd.notna(roll_no2.iloc[idx]):
+            roll_poll_pred["nitrogen_dioxide"] = float(roll_no2.iloc[idx])
+        if roll_o3 is not None and pd.notna(roll_o3.iloc[idx]):
+            roll_poll_pred["ozone"] = float(roll_o3.iloc[idx])
+        if roll_co is not None and pd.notna(roll_co.iloc[idx]):
+            roll_poll_pred["carbon_monoxide"] = float(roll_co.iloc[idx])
+        rolling_cpcb = calculate_overall_aqi(roll_poll_pred)
+
         if has_target and is_past and pd.notna(row[target_col]):
             observed_val = round(float(row[target_col]), 2)
             observed_aqi = pm25_to_aqi(observed_val)
+            obs_poll = dict(row_poll_pred)
+            obs_poll["pm2_5"] = observed_val
+            observed_overall_aqi = calculate_overall_aqi(obs_poll)["overall_aqi"]
+            if roll_pm25_obs is not None and pd.notna(roll_pm25_obs.iloc[idx]):
+                obs_roll_poll = dict(roll_poll_pred)
+                obs_roll_poll["pm2_5"] = float(roll_pm25_obs.iloc[idx])
+                observed_rolling_cpcb_aqi = calculate_overall_aqi(obs_roll_poll)["overall_aqi"]
 
         results.append({
             "timestamp": time_val,
@@ -98,6 +144,11 @@ def predict_from_dataframe(
             "predicted_aqi": pm25_to_aqi(pred_val),
             "observed_pm2_5": observed_val,
             "observed_aqi": observed_aqi,
+            "overall_predicted_aqi": overall_pred["overall_aqi"],
+            "observed_overall_aqi": observed_overall_aqi,
+            "dominant_pollutant": overall_pred["dominant_pollutant"],
+            "rolling_cpcb_aqi": rolling_cpcb["overall_aqi"],
+            "observed_rolling_cpcb_aqi": observed_rolling_cpcb_aqi,
             "aqi_category": categorize_pm2_5(pred_val)
         })
 
@@ -262,7 +313,7 @@ def generate_live_forecast(
         "latitude": city_info["latitude"],
         "longitude": city_info["longitude"],
         "hourly": ",".join(data_cfg["pollutant_variables"]),
-        "past_days": 1,
+        "past_days": 2,
         "forecast_days": 2,
         "timezone": city_info.get("timezone", "Asia/Kolkata")
     }
@@ -272,7 +323,7 @@ def generate_live_forecast(
         "latitude": city_info["latitude"],
         "longitude": city_info["longitude"],
         "hourly": ",".join(data_cfg["weather_variables"]),
-        "past_days": 1,
+        "past_days": 2,
         "forecast_days": 2,
         "timezone": city_info.get("timezone", "Asia/Kolkata")
     }
@@ -327,9 +378,9 @@ def generate_live_forecast(
         }
 
         predictions = predict_from_dataframe(merged, config_path, timezone=city_tz)
-        # Dynamic 24-hour moving window centered on NOW: 12h past observations + current hour + 12h forecast
-        start_idx = max(0, current_idx - 12)
-        end_idx = min(len(predictions), current_idx + 13)
+        # Return 49 points (past 24h to future 24h centered on NOW) for Rolling / Past 24h / Next 24h views
+        start_idx = max(0, current_idx - 24)
+        end_idx = min(len(predictions), current_idx + 25)
         forecast_24h = predictions[start_idx:end_idx]
 
         # Multi-pollutant overall AQI

@@ -10,12 +10,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import joblib
 import pandas as pd
 import numpy as np
-from lightgbm import LGBMRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 from src.data_loader import fetch_and_merge_historical_dataset, load_config
 from src.features import build_feature_pipeline, split_train_test_time_series
+from src.models import ResidualPM25Model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -61,12 +61,12 @@ def train_lightgbm_model(
     X_train: pd.DataFrame,
     y_train: pd.Series,
     model_params: Dict[str, Any]
-) -> LGBMRegressor:
+) -> ResidualPM25Model:
     """
-    Train a LightGBM regressor on engineered time-series features.
+    Train a residual LightGBM regressor on engineered time-series features.
     """
-    logger.info("Training LightGBM Regressor...")
-    model = LGBMRegressor(**model_params)
+    logger.info("Training Residual LightGBM Regressor...")
+    model = ResidualPM25Model(model_params=model_params, anchor_col="pm2_5_lag_1")
     model.fit(X_train, y_train)
     return model
 
