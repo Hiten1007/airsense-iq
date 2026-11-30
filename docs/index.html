@@ -537,14 +537,56 @@
       ? ''
       : 'https://airsense-iq-le3j.onrender.com';
 
+    function isPayloadStale(data) {
+      if (!data || data.is_cached === true || !Array.isArray(data.forecasts) || data.forecasts.length === 0) {
+        return true;
+      }
+      const activeTz = data.timezone || 'UTC';
+      let nowInTzStr = '';
+      try {
+        nowInTzStr = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: activeTz,
+          dateStyle: 'short',
+          timeStyle: 'short'
+        }).format(new Date());
+      } catch (e) {
+        nowInTzStr = new Date().toISOString().substring(0, 16).replace('T', ' ');
+      }
+
+      const lastTs = String(data.forecasts[data.forecasts.length - 1].timestamp || '').replace('T', ' ').substring(0, 16);
+      if (!lastTs || lastTs <= nowInTzStr) {
+        return true;
+      }
+
+      // Also treat payload as stale if latest observed ground-truth timestamp lags NOW by > 3 hours
+      let latestObsTs = null;
+      for (let i = data.forecasts.length - 1; i >= 0; i--) {
+        if (data.forecasts[i].observed_pm2_5 !== null && data.forecasts[i].observed_pm2_5 !== undefined) {
+          latestObsTs = String(data.forecasts[i].timestamp || '').replace('T', ' ').substring(0, 16);
+          break;
+        }
+      }
+      if (latestObsTs) {
+        const nowMs = Date.parse(nowInTzStr.replace(' ', 'T') + ':00Z');
+        const obsMs = Date.parse(latestObsTs.replace(' ', 'T') + ':00Z');
+        if (!Number.isNaN(nowMs) && !Number.isNaN(obsMs) && (nowMs - obsMs) > 3 * 60 * 60 * 1000) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     async function fetchForecast(cityName = "Delhi") {
       // 1. Try Render / Local API
       try {
         const response = await fetch(`${BACKEND_API}/forecast/next24h?city=${encodeURIComponent(cityName)}`);
         if (response.ok) {
           const data = await response.json();
-          renderDashboard(data);
-          return;
+          if (!isPayloadStale(data)) {
+            renderDashboard(data);
+            return;
+          }
+          console.warn("Backend API returned stale cached telemetry; switching to live Open-Meteo sync.");
         }
       } catch (err) {
         console.warn("Backend API unreachable, using direct Open-Meteo client sync:", err);
@@ -559,8 +601,11 @@
         const response = await fetch(`${BACKEND_API}/forecast/next24h?lat=${lat}&lon=${lon}`);
         if (response.ok) {
           const data = await response.json();
-          renderDashboard(data);
-          return;
+          if (!isPayloadStale(data)) {
+            renderDashboard(data);
+            return;
+          }
+          console.warn("Backend API returned stale cached telemetry; switching to live Open-Meteo sync.");
         }
       } catch (err) {
         console.warn("Backend API unreachable, using direct Open-Meteo client sync:", err);

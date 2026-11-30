@@ -286,11 +286,12 @@ def generate_live_forecast(
             pass
 
     try:
-        aq_res = requests.get(aq_url, params=aq_params, timeout=15)
+        req_headers = {"User-Agent": "AirSenseIQ/1.0"}
+        aq_res = requests.get(aq_url, params=aq_params, headers=req_headers, timeout=15)
         aq_res.raise_for_status()
         aq_resp = aq_res.json()
 
-        weather_res = requests.get(weather_url, params=weather_params, timeout=15)
+        weather_res = requests.get(weather_url, params=weather_params, headers=req_headers, timeout=15)
         weather_res.raise_for_status()
         weather_resp = weather_res.json()
 
@@ -348,6 +349,7 @@ def generate_live_forecast(
             "longitude": city_info["longitude"],
             "timezone": city_info.get("timezone", "UTC"),
             "generated_at": datetime.now().isoformat(),
+            "is_cached": False,
             "overall_aqi": overall_aqi_data["overall_aqi"],
             "dominant_pollutant": overall_aqi_data["dominant_pollutant"],
             "pollutant_sub_indices": overall_aqi_data["sub_indices"],
@@ -376,6 +378,7 @@ def generate_live_forecast(
                     cached_data["country"] = city_info.get("country", "")
                     cached_data["latitude"] = city_info["latitude"]
                     cached_data["longitude"] = city_info["longitude"]
+                    cached_data["is_cached"] = True
                     return cached_data
             except Exception as e:
                 logger.debug(f"Failed reading cached prediction file: {e}")
@@ -412,6 +415,7 @@ def generate_live_forecast(
             "longitude": city_info["longitude"],
             "timezone": city_info.get("timezone", "UTC"),
             "generated_at": now.isoformat(),
+            "is_cached": True,
             "overall_aqi": fallback_aqi["overall_aqi"],
             "dominant_pollutant": fallback_aqi["dominant_pollutant"],
             "pollutant_sub_indices": fallback_aqi["sub_indices"],

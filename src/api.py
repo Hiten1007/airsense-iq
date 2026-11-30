@@ -49,6 +49,7 @@ class LiveForecastResponse(BaseModel):
     longitude: float
     timezone: str
     generated_at: str
+    is_cached: Optional[bool] = False
     overall_aqi: Optional[int] = None
     dominant_pollutant: Optional[str] = None
     pollutant_sub_indices: Optional[Dict[str, int]] = None
