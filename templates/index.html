@@ -220,16 +220,20 @@
           <div class="pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400 block flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Predicted Air Quality Index (AQI)
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Multi-Pollutant Overall AQI
               </span>
-              <div class="flex items-baseline gap-3 mt-1">
+              <div class="flex items-baseline gap-2.5 flex-wrap mt-1">
                 <span id="current-aqi" class="text-6xl sm:text-7xl font-extrabold font-mono tracking-tighter text-white">--</span>
                 <span class="text-xs font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">0–500 Index</span>
+                <span id="dominant-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 font-semibold">Dominant: --</span>
               </div>
             </div>
             
-            <div class="bg-black/30 border border-white/10 rounded-2xl p-3 sm:px-4 sm:py-2.5 text-left sm:text-right">
-              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Atmospheric PM<sub>2.5</sub></span>
+            <div id="card-pm25" class="bg-black/30 border border-white/10 rounded-2xl p-3 sm:px-4 sm:py-2.5 text-left sm:text-right transition-all">
+              <div class="flex sm:justify-end items-center gap-1.5">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Atmospheric PM<sub>2.5</sub></span>
+                <span id="subidx-pm25" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">AQI --</span>
+              </div>
               <div class="flex sm:justify-end items-baseline gap-1.5 mt-0.5">
                 <span id="current-pm25" class="text-2xl font-extrabold font-mono text-white">--</span>
                 <span class="text-xs font-mono text-slate-400">&mu;g/m&sup3;</span>
@@ -278,27 +282,51 @@
         <span class="text-[9px] text-slate-500">Azimuth Angle</span>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <span class="text-[10px] font-mono uppercase text-slate-400 block">PM10 Level</span>
-        <div class="text-xl font-mono font-bold text-white mt-1" id="pollutant-pm10">--</div>
+      <div id="card-pm10" class="glass-card rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-mono uppercase text-slate-400">PM10 Level</span>
+          <span id="subidx-pm10" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">AQI --</span>
+        </div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-xl font-mono font-bold text-white" id="pollutant-pm10">--</span>
+          <span class="text-[10px] font-mono text-slate-400">&mu;g/m&sup3;</span>
+        </div>
         <span class="text-[9px] text-slate-500">Coarse Particles</span>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <span class="text-[10px] font-mono uppercase text-slate-400 block">Nitrogen Dioxide (NO₂)</span>
-        <div class="text-xl font-mono font-bold text-white mt-1" id="pollutant-no2">--</div>
+      <div id="card-no2" class="glass-card rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-mono uppercase text-slate-400">NO&#8322; Level</span>
+          <span id="subidx-no2" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">AQI --</span>
+        </div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-xl font-mono font-bold text-white" id="pollutant-no2">--</span>
+          <span class="text-[10px] font-mono text-slate-400">&mu;g/m&sup3;</span>
+        </div>
         <span class="text-[9px] text-slate-500">Vehicle Exhaust</span>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <span class="text-[10px] font-mono uppercase text-slate-400 block">Ozone (O₃)</span>
-        <div class="text-xl font-mono font-bold text-white mt-1" id="pollutant-o3">--</div>
+      <div id="card-o3" class="glass-card rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-mono uppercase text-slate-400">Ozone (O&#8323;)</span>
+          <span id="subidx-o3" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">AQI --</span>
+        </div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-xl font-mono font-bold text-white" id="pollutant-o3">--</span>
+          <span class="text-[10px] font-mono text-slate-400">&mu;g/m&sup3;</span>
+        </div>
         <span class="text-[9px] text-slate-500">Photochemical</span>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <span class="text-[10px] font-mono uppercase text-slate-400 block">Carbon Monoxide</span>
-        <div class="text-xl font-mono font-bold text-white mt-1" id="pollutant-co">--</div>
+      <div id="card-co" class="glass-card rounded-2xl p-4 transition-all">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-mono uppercase text-slate-400">CO Level</span>
+          <span id="subidx-co" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">AQI --</span>
+        </div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-xl font-mono font-bold text-white" id="pollutant-co">--</span>
+          <span class="text-[10px] font-mono text-slate-400" id="unit-co">mg/m&sup3;</span>
+        </div>
         <span class="text-[9px] text-slate-500">Combustion Tracer</span>
       </div>
     </div>
@@ -593,7 +621,16 @@
           dom = k;
         }
       }
-      return { overall_aqi: maxAqi, dominant_pollutant: dom };
+      return { overall_aqi: maxAqi, dominant_pollutant: dom, sub_indices: sub };
+    }
+
+    function aqiToCategory(aqi) {
+      if (aqi <= 50) return "Good";
+      if (aqi <= 100) return "Satisfactory";
+      if (aqi <= 200) return "Moderate";
+      if (aqi <= 300) return "Poor";
+      if (aqi <= 400) return "Very Poor";
+      return "Severe";
     }
 
     const BACKEND_API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.includes('onrender.com'))
@@ -864,6 +901,24 @@
           });
         }
 
+        const cw = {
+          temperature_2m: weatherRes.hourly.temperature_2m[nowIdx] || 25,
+          relative_humidity_2m: weatherRes.hourly.relative_humidity_2m[nowIdx] || 50,
+          wind_speed_10m: weatherRes.hourly.wind_speed_10m[nowIdx] || 5,
+          wind_direction_10m: weatherRes.hourly.wind_direction_10m[nowIdx] || 180,
+          pm10: aqRes.hourly.pm10 ? aqRes.hourly.pm10[nowIdx] : 60,
+          nitrogen_dioxide: aqRes.hourly.nitrogen_dioxide ? aqRes.hourly.nitrogen_dioxide[nowIdx] : 20,
+          ozone: aqRes.hourly.ozone ? aqRes.hourly.ozone[nowIdx] : 40,
+          carbon_monoxide: aqRes.hourly.carbon_monoxide ? aqRes.hourly.carbon_monoxide[nowIdx] : 500
+        };
+        const liveOverall = calculateOverallAQI({
+          pm2_5: pm25s[nowIdx] !== null && pm25s[nowIdx] !== undefined ? pm25s[nowIdx] : predPm25Series[nowIdx],
+          pm10: cw.pm10,
+          nitrogen_dioxide: cw.nitrogen_dioxide,
+          ozone: cw.ozone,
+          carbon_monoxide: cw.carbon_monoxide
+        });
+
         const payload = {
           city: name,
           country: country,
@@ -871,16 +926,10 @@
           longitude: lon,
           timezone: aqRes.timezone || tz,
           generated_at: new Date().toISOString(),
-          current_weather: {
-            temperature_2m: weatherRes.hourly.temperature_2m[nowIdx] || 25,
-            relative_humidity_2m: weatherRes.hourly.relative_humidity_2m[nowIdx] || 50,
-            wind_speed_10m: weatherRes.hourly.wind_speed_10m[nowIdx] || 5,
-            wind_direction_10m: weatherRes.hourly.wind_direction_10m[nowIdx] || 180,
-            pm10: aqRes.hourly.pm10 ? aqRes.hourly.pm10[nowIdx] : 60,
-            nitrogen_dioxide: aqRes.hourly.nitrogen_dioxide ? aqRes.hourly.nitrogen_dioxide[nowIdx] : 20,
-            ozone: aqRes.hourly.ozone ? aqRes.hourly.ozone[nowIdx] : 40,
-            carbon_monoxide: aqRes.hourly.carbon_monoxide ? aqRes.hourly.carbon_monoxide[nowIdx] : 500
-          },
+          overall_aqi: liveOverall.overall_aqi,
+          dominant_pollutant: liveOverall.dominant_pollutant,
+          pollutant_sub_indices: liveOverall.sub_indices,
+          current_weather: cw,
           forecasts: forecasts
         };
 
@@ -910,7 +959,24 @@
         return forecasts[0];
       })();
 
-      const category = current.aqi_category || "Moderate";
+      const weather = data.current_weather || {};
+      const livePm25 = (current.observed_pm2_5 !== null && current.observed_pm2_5 !== undefined)
+        ? current.observed_pm2_5
+        : current.predicted_pm2_5;
+      const computedLive = calculateOverallAQI({
+        pm2_5: livePm25,
+        pm10: weather.pm10,
+        nitrogen_dioxide: weather.nitrogen_dioxide,
+        ozone: weather.ozone,
+        carbon_monoxide: weather.carbon_monoxide
+      });
+      const subIndices = data.pollutant_sub_indices || computedLive.sub_indices || {};
+      const overallAqi = (data.overall_aqi !== undefined && data.overall_aqi !== null)
+        ? data.overall_aqi
+        : computedLive.overall_aqi;
+      const dominantPollutant = data.dominant_pollutant || current.dominant_pollutant || computedLive.dominant_pollutant || "PM2.5";
+
+      const category = aqiToCategory(overallAqi);
       const theme = AQI_THEMES[category] || AQI_THEMES["Moderate"];
 
       // Store for view filtering
@@ -918,14 +984,18 @@
       globalTheme = theme;
 
       // 2. Main Numeric Readout
-      const aqiScore = (current.predicted_aqi !== undefined && current.predicted_aqi !== null)
-        ? current.predicted_aqi
-        : pm25ToAQI(current.predicted_pm2_5);
+      const aqiScore = overallAqi;
 
       const aqiElem = document.getElementById('current-aqi');
       if (aqiElem) aqiElem.innerText = aqiScore;
       document.getElementById('current-pm25').innerText = Math.round(current.predicted_pm2_5);
-      
+
+      const domLabelMap = { "PM2.5": "PM₂.₅", "PM10": "PM₁₀", "NO2": "NO₂", "O3": "O₃", "CO": "CO" };
+      const domPill = document.getElementById('dominant-pill');
+      if (domPill) {
+        domPill.innerText = `Dominant: ${domLabelMap[dominantPollutant] || dominantPollutant}`;
+      }
+
       const categoryBadge = document.getElementById('aqi-category-badge');
       categoryBadge.className = `px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`;
       categoryBadge.innerText = category;
@@ -938,22 +1008,47 @@
       document.getElementById('advisory-text').innerText = theme.advisoryText;
 
       // 3. Weather metrics
-      const weather = data.current_weather || {};
       document.getElementById('weather-temp').innerText = `${Math.round(weather.temperature_2m || 0)}°C`;
       document.getElementById('weather-humidity').innerText = `${Math.round(weather.relative_humidity_2m || 0)}%`;
       document.getElementById('weather-wind').innerText = `${(weather.wind_speed_10m || 0).toFixed(1)} km/h`;
-      
+
       const windDir = Math.round(weather.wind_direction_10m || 0);
       document.getElementById('weather-wind-dir').innerText = `${windDir}°`;
 
       const vent = Math.round(((weather.temperature_2m || 0) + 273.15) * (weather.wind_speed_10m || 0));
       document.getElementById('weather-ventilation').innerText = vent.toLocaleString();
 
-      // Pollutants
+      // Pollutants (concentrations + CPCB sub-indices + dominant highlight)
       document.getElementById('pollutant-pm10').innerText = Math.round(weather.pm10 || 0);
       document.getElementById('pollutant-no2').innerText = Math.round(weather.nitrogen_dioxide || 0);
       document.getElementById('pollutant-o3').innerText = Math.round(weather.ozone || 0);
-      document.getElementById('pollutant-co').innerText = Math.round(weather.carbon_monoxide || 0);
+      const rawCo = Number(weather.carbon_monoxide || 0);
+      const coMg = rawCo > 50 ? (rawCo / 1000.0) : rawCo;
+      document.getElementById('pollutant-co').innerText = coMg.toFixed(2);
+
+      const pollMap = [
+        { key: "PM2.5", cardId: "card-pm25", badgeId: "subidx-pm25" },
+        { key: "PM10", cardId: "card-pm10", badgeId: "subidx-pm10" },
+        { key: "NO2", cardId: "card-no2", badgeId: "subidx-no2" },
+        { key: "O3", cardId: "card-o3", badgeId: "subidx-o3" },
+        { key: "CO", cardId: "card-co", badgeId: "subidx-co" }
+      ];
+      pollMap.forEach(({ key, cardId, badgeId }) => {
+        const val = subIndices[key];
+        const badge = document.getElementById(badgeId);
+        const card = document.getElementById(cardId);
+        const isDom = (key === dominantPollutant);
+        if (badge) {
+          badge.innerText = (val !== undefined && val !== null) ? (isDom ? `★ AQI ${val}` : `AQI ${val}`) : 'AQI --';
+          badge.className = isDom
+            ? "text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold"
+            : "text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300";
+        }
+        if (card) {
+          card.style.borderColor = isDom ? "rgba(245, 158, 11, 0.55)" : "";
+          card.style.boxShadow = isDom ? "0 0 18px -4px rgba(245, 158, 11, 0.28)" : "";
+        }
+      });
 
       // 4. Update Map Location & Pulsing Pin
       if (map && data.latitude && data.longitude) {
@@ -978,7 +1073,7 @@
               AQI ${aqiScore} • ${category}
             </div>
             <div class="text-[10px] font-mono text-slate-400 mt-0.5">
-              PM<sub>2.5</sub>: ${Math.round(current.predicted_pm2_5)} &mu;g/m&sup3;
+              PM<sub>2.5</sub>: ${Math.round(current.predicted_pm2_5)} &mu;g/m&sup3; &bull; Dominant: ${domLabelMap[dominantPollutant] || dominantPollutant}
             </div>
           </div>
         `).openPopup();

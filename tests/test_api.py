@@ -40,6 +40,9 @@ def test_forecast_endpoint_structure():
     if response.status_code == 200:
         data = response.json()
         assert "city" in data
+        assert "overall_aqi" in data
+        assert "dominant_pollutant" in data
+        assert "pollutant_sub_indices" in data
         assert "forecasts" in data
         assert len(data["forecasts"]) > 0
         first_item = data["forecasts"][0]

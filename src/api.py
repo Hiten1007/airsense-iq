@@ -12,8 +12,8 @@ logger = logging.getLogger("airsense.api")
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.data_loader import load_config, resolve_city_coordinates
-from src.predict import predict_from_dataframe, generate_live_forecast
+from src.data_loader import load_config
+from src.predict import predict_from_dataframe, generate_live_forecast, calculate_overall_aqi
 import pandas as pd
 import requests
 
@@ -188,6 +188,20 @@ def get_live_24h_forecast(
             predictions = predict_from_dataframe(merged, timezone=resolved_tz)
             start_idx = max(0, current_idx - 24)
             end_idx = min(len(predictions), current_idx + 25)
+            forecast_slice = predictions[start_idx:end_idx]
+            live_pollutants = {
+                "pm2_5": float(
+                    latest_row.get(
+                        "pm2_5",
+                        forecast_slice[0]["predicted_pm2_5"] if forecast_slice else 45.0
+                    )
+                ),
+                "pm10": current_weather.get("pm10"),
+                "nitrogen_dioxide": current_weather.get("nitrogen_dioxide"),
+                "ozone": current_weather.get("ozone"),
+                "carbon_monoxide": current_weather.get("carbon_monoxide"),
+            }
+            overall_aqi_data = calculate_overall_aqi(live_pollutants)
             from datetime import datetime
             return {
                 "city": city_name,
@@ -197,8 +211,11 @@ def get_live_24h_forecast(
                 "timezone": resolved_tz,
                 "generated_at": datetime.now().isoformat(),
                 "is_cached": False,
+                "overall_aqi": overall_aqi_data["overall_aqi"],
+                "dominant_pollutant": overall_aqi_data["dominant_pollutant"],
+                "pollutant_sub_indices": overall_aqi_data["sub_indices"],
                 "current_weather": current_weather,
-                "forecasts": predictions[start_idx:end_idx]
+                "forecasts": forecast_slice
             }
 
         # Otherwise standard city name query
