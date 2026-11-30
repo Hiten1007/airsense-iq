@@ -127,7 +127,7 @@
       <div class="flex items-center space-x-3 text-xs font-mono">
         <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Verified Champion Gate: <strong class="text-emerald-400 font-bold">R² 0.9717</strong></span>
+          <span>Verified Champion Gate: <strong id="header-champion-r2" class="text-emerald-400 font-bold">R² 0.9869</strong></span>
         </div>
         <a href="/docs" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 transition-all font-semibold flex items-center gap-1.5 shadow-sm shadow-emerald-500/10">
           <span>Swagger API</span>
@@ -395,9 +395,9 @@
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div>AirSense IQ MLOps Pipeline • Leaflet Maps & Open-Meteo Integration</div>
       <div class="flex items-center gap-4">
-        <span>R²: 0.9717</span>
+        <span id="footer-champion-r2">R²: 0.9869</span>
         <span>•</span>
-        <span>RMSE: 5.65 &mu;g/m&sup3;</span>
+        <span id="footer-champion-rmse">RMSE: 5.64 &mu;g/m&sup3;</span>
         <span>•</span>
         <a href="/docs" class="text-emerald-400 hover:underline">Swagger Docs</a>
       </div>
@@ -1509,9 +1509,31 @@
       }
     }
 
+    async function syncChampionGateMetrics() {
+      try {
+        const res = await fetch(`${BACKEND_API}/health`, { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) return;
+        const health = await res.json();
+        const ch = health?.champion_metrics?.champion;
+        if (!ch || typeof ch.r2 !== 'number') return;
+        const r2Str = ch.r2.toFixed(4);
+        const hEl = document.getElementById('header-champion-r2');
+        const fR2 = document.getElementById('footer-champion-r2');
+        const fRmse = document.getElementById('footer-champion-rmse');
+        if (hEl) hEl.innerText = `R² ${r2Str}`;
+        if (fR2) fR2.innerText = `R²: ${r2Str}`;
+        if (fRmse && typeof ch.rmse === 'number') {
+          fRmse.innerHTML = `RMSE: ${ch.rmse.toFixed(2)} &mu;g/m&sup3;`;
+        }
+      } catch (e) {
+        // Keep static HTML defaults when backend is cold/unreachable
+      }
+    }
+
     // Initialize map, default city, and continuous auto-refresh on boot
     document.addEventListener('DOMContentLoaded', () => {
       initMap();
+      syncChampionGateMetrics();
       fetchForecast('Delhi');
 
       // Auto-refresh live telemetry every 5 minutes and shift graph hours smoothly
